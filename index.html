@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BiblioVirtual — Descubra e leia milhares de obras clássicas gratuitas em uma experiência imersiva e elegante.">
+  <meta property="og:title" content="BiblioVirtual — Sua Biblioteca Digital">
+  <meta property="og:description" content="Explore obras clássicas gratuitas de domínio público.">
+  <title>BiblioVirtual — Sua Biblioteca Digital</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📖</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header" id="header">
+    <div class="header-inner">
+      <div style="display:flex;align-items:center;gap:2.5rem;">
+        <div class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+          <div class="logo-icon">📖</div>
+          BiblioVirtual
+        </div>
+        <nav class="nav" id="mainNav">
+          <a href="#hero" onclick="closeMobileMenu()">Início</a>
+          <a href="#destaque" onclick="closeMobileMenu()">Livros</a>
+          <a href="#categorias" onclick="closeMobileMenu()">Categorias</a>
+          <a href="#sobre" onclick="closeMobileMenu()">Sobre</a>
+          <a href="#" onclick="event.preventDefault();showMyShelf();closeMobileMenu()">Minha Estante</a>
+        </nav>
+      </div>
+      <div style="display:flex;align-items:center;gap:1rem;">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input id="searchInput" type="text" placeholder="Buscar livros, autores ou gêneros..." oninput="filterBooks()">
+          <button class="search-clear" id="searchClear" onclick="clearSearch()" title="Limpar busca">✕</button>
+        </div>
+        <button class="source-btn" id="sourceBtn" onclick="toggleSourceTooltip(event)">
+          <span><span class="source-emoji">📜</span> Fonte: Gutenberg</span>
+        </button>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Alternar tema claro/escuro">
+          <span class="theme-icon" id="themeIcon">🌙</span>
+        </button>
+        <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Menu principal">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Tooltip Gutenberg -->
+  <div class="source-tooltip" id="sourceTooltip">
+    <button class="tooltip-close" onclick="closeSourceTooltip()">✕</button>
+    <h4>📚 Project Gutenberg</h4>
+    <p>Os livros disponíveis nesta biblioteca são provenientes do <strong>Project Gutenberg</strong> — a mais antiga biblioteca digital do mundo, fundada em 1971. Todos os livros são de <strong>domínio público</strong> e podem ser lidos gratuitamente.</p>
+    <p>O acervo possui mais de <strong>70.000 e-books</strong> gratuitos em diversos idiomas.</p>
+    <a href="https://www.gutenberg.org" target="_blank">🔗 Visitar gutenberg.org →</a>
+  </div>
+
+  <!-- Hero -->
+  <section class="hero" id="hero">
+    <div class="hero-particles" id="particles"></div>
+    <div class="hero-content fade-in">
+      <div class="hero-badge">✨ Acervo 100% gratuito e legal</div>
+      <h1>Descubra mundos entre páginas</h1>
+      <p>Milhares de clássicos e obras de domínio público. Uma experiência de leitura elegante, sem custos e sem limites.</p>
+      <button class="hero-btn" onclick="document.getElementById('destaque').scrollIntoView({behavior:'smooth'})">
+        📚 Explorar Acervo
+      </button>
+    </div>
+  </section>
+
+  <!-- Resultados da Busca (aparece só ao pesquisar) -->
+  <div class="section search-results-section" id="searchResultsSection" style="display:none;">
+    <div class="section-header">
+      <h2 class="section-title"><span class="icon">🔍</span> <span id="searchResultsTitle">Resultados</span></h2>
+      <button class="search-back-btn" onclick="clearSearch()">← Voltar ao acervo</button>
+    </div>
+    <div class="search-results-grid" id="searchResultsGrid"></div>
+    <div class="search-empty" id="searchEmpty" style="display:none;">
+      <span class="search-empty-icon">📭</span>
+      <h3>Nenhum livro encontrado</h3>
+      <p>Tente buscar por outro título, autor ou categoria.</p>
+    </div>
+  </div>
+
+  <!-- 1. Acervo em Destaque (principal) -->
+  <div class="section" id="destaque">
+    <div class="section-header">
+      <h2 class="section-title"><span class="icon">🏆</span> Acervo em Destaque</h2>
+      <div class="carousel-controls">
+        <button class="carousel-btn" onclick="prevSlide('destaqueCarousel')">◀</button>
+        <button class="carousel-btn" onclick="nextSlide('destaqueCarousel')">▶</button>
+      </div>
+    </div>
+    <div class="carousel" id="destaqueCarousel"></div>
+  </div>
+
+  <!-- 2. Categorias (navegar por gênero) -->
+  <div class="section-alt">
+    <div class="section" id="categorias">
+      <div class="section-header">
+        <h2 class="section-title"><span class="icon">🧭</span> Navegue por Universos Literários</h2>
+      </div>
+      <div class="categories-grid" id="categoriasGrid"></div>
+    </div>
+  </div>
+
+  <!-- 3. Mais Amados (prova social) -->
+  <div class="section">
+    <div class="section-header">
+      <h2 class="section-title"><span class="icon">💛</span> Os Mais Amados pelos Leitores</h2>
+      <div class="carousel-controls">
+        <button class="carousel-btn" onclick="prevSlide('tendenciasCarousel')">◀</button>
+        <button class="carousel-btn" onclick="nextSlide('tendenciasCarousel')">▶</button>
+      </div>
+    </div>
+    <div class="carousel" id="tendenciasCarousel"></div>
+  </div>
+
+  <!-- 4. Minha Estante (só aparece se tiver livros salvos) -->
+  <div class="section-alt" id="minhaEstanteSection" style="display:none;">
+    <div class="section">
+      <div class="section-header">
+        <h2 class="section-title"><span class="icon">📚</span> Minha Estante</h2>
+        <div class="carousel-controls">
+          <button class="carousel-btn" onclick="prevSlide('minhaEstanteCarousel')">◀</button>
+          <button class="carousel-btn" onclick="nextSlide('minhaEstanteCarousel')">▶</button>
+        </div>
+      </div>
+      <div class="carousel" id="minhaEstanteCarousel"></div>
+    </div>
+  </div>
+
+  <!-- Sobre -->
+  <section class="about" id="sobre">
+    <h2>A Nossa História</h2>
+    <p>A BiblioVirtual nasceu do amor pelos livros e da vontade de tornar a literatura clássica acessível a todos. Aqui você encontra obras que atravessaram séculos e continuam tocando corações — todas gratuitas, legais e de domínio público.</p>
+    
+    <div class="about-stats">
+      <div class="stat-card">
+        <span class="stat-icon">📚</span>
+        <h3>15+</h3>
+        <p>Obras clássicas</p>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">🌍</span>
+        <h3>Domínio Público</h3>
+        <p>Totalmente gratuito</p>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">📖</span>
+        <h3>Gutenberg</h3>
+        <p>Acervo original</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>© 2026 BiblioVirtual · Feito com ❤️ para amantes de livros</p>
+    <p style="margin-top:0.5rem;">Inspirado na <a href="https://openlibrary.org" target="_blank">Open Library</a></p>
+  </footer>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="bookModal">
+    <div class="modal">
+      <div class="modal-cover" id="modalImage"></div>
+      <div class="modal-body">
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        <h2 id="modalTitle"></h2>
+        <p class="modal-author" id="modalAuthor"></p>
+        <div class="modal-meta">
+          <div><span>Ano:</span><strong id="modalYear"></strong></div>
+          <div><span>Páginas:</span><strong id="modalPages"></strong></div>
+          <div id="modalRating"></div>
+        </div>
+        <p class="modal-desc" id="modalDescription"></p>
+        <div class="modal-actions">
+          <a id="modalReadBtn" href="#" target="_blank" class="btn-read">📖 Ler Agora</a>
+          <button id="modalShelfBtn" onclick="toggleShelfFromModal()" class="btn-shelf">♡ Salvar na Estante</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== DADOS DOS LIVROS ====================
+    const books = [
+      {
+        id: 1, title: "Dom Casmurro", author: "Machado de Assis",
+        year: 1899, pages: 320, rating: 4.8,
+        description: "Bentinho narra sua paixão por Capitu e a suspeita devastadora que corrói seu casamento. Machado de Assis constrói um dos narradores mais traiçoeiros da literatura — e o leitor é o juiz final.",
+        cover: "https://covers.openlibrary.org/b/id/647501-L.jpg",
+        readUrl: "https://www.gutenberg.org/ebooks/55752",
+        category: "Clássicos Brasileiros"
+      },
+      {
+        id: 2, title: "1984", author: "George Orwell",
+        year: 1949, pages: 328, rating: 4.9,
+        description: "Em uma sociedade onde o Grande Irmão controla tudo — até o pensamento — Winston Smith ousa amar e questionar. Uma obra-prima que nunca parou de ser urgente.",
+        cover: "https://covers.openlibrary.org/b/id/9267242-L.jpg",
+        readUrl: "https://gutenberg.ca/ebooks/orwellg-nineteeneightyfour/orwellg-nineteeneightyfour-00-h.html",
+        category: "Distopias"
+      },
+      {
+        id: 3, title: "Orgulho e Preconceito", author: "Jane Austen",
+        year: 1813, pages: 432, rating: 4.7,
+        description: "Elizabeth Bennet e o orgulhoso Mr. Darcy se enfrentam em bailes, cartas e mal-entendidos. Por trás da ironia cortante de Austen, uma das mais belas histórias de amor já escritas.",
+        cover: "https://covers.openlibrary.org/b/id/13148521-L.jpg",
+        readUrl: "https://www.gutenberg.org/ebooks/1342",
+        category: "Romance"
+      },
+      {
+        id: 4, title: "O Pequeno Príncipe", author: "Antoine de Saint-Exupéry",
+        year: 1943, pages: 96, rating: 4.9,
+        description: "Um piloto perdido no deserto encontra um pequeno príncipe vindo de um asteroide. Juntos, refletem sobre amizade, amor e o que realmente importa. 'O essencial é invisível aos olhos.'",
+        cover: "https://covers.openlibrary.org/b/id/10708272-L.jpg",
+        readUrl: "https://openlibrary.org/works/OL24227W/Le_Petit_Prince",
+        category: "Infantojuvenil"
+      },
+      {
+        id: 5, title: "O Alienista", author: "Machado de Assis",
+        year: 1882, pages: 120, rating: 4.6,
+        description: "O Dr. Simão Bacamarte abre um manicômio em Itaguaí e começa a internar a cidade inteira. Onde termina a razão e começa a loucura? Machado ri — e nos faz tremer.",
+        cover: "https://covers.openlibrary.org/b/id/647504-L.jpg",
+        readUrl: "https://www.gutenberg.org/ebooks/57001",
+        category: "Clássicos Brasileiros"
+      },
+      {
+        id: 6, title: "Frankenstein", author: "Mary Shelley",
+        year: 1818, pages: 280, rating: 4.5,
+        description: "Victor Frankenstein dá vida a uma criatura a partir de cadáveres — e foge horrorizado. Abandonado pelo criador, o monstro busca amor, mas encontra apenas ódio. Quem é o verdadeiro monstro?",
+        cover: "https://covers.openlibrary.org/b/id/12356249-L.jpg",
+        readUrl: "https://www.gutenberg.org/ebooks/84",
+        category: "Terror"
+      },
+      {
+        id: 7, title: "Drácula", author: "Bram Stoker",
+        year: 1897, pages: 416, rating: 4.6,
+        description: "A clássica história do Conde Drácula que viaja da Transilvânia para a Inglaterra em busca de sangue novo, espalhando a maldição dos mortos-vivos.",
+        cover: "https://covers.openlibrary.org/b/id/12216503-L.jpg",
+        readUrl: "https://www.gutenberg.org/ebooks/345",
+        category: "Terror"
+      },
+      {
+        id: 8, title: "Alice no País das Maravilhas", author: "Lewis Carroll",
+        year: 1865, pages: 200, rating: 4.7,
+        description: "Uma menina cai numa toca de coelho e vai parar num mundo fantástico e absurdo, habitado por criaturas peculiares.",
+        cover: "https://covers.openlibrary.org/b/id/10527843-L.jpg",
+        readUrl: "https://www.gutenberg.org/ebooks/11",
+        category: "Infantojuvenil"
+      },
+      {
+        id: 9, title: "A Metamorfose", author: "Franz Kafka",
+        year: 1915, pages: 100, rating: 4.8,
+        description: "Gregor Samsa acorda uma manhã para descobrir que se transformou num inseto monstruoso. Uma alegoria existencial perturbadora e inesquecível.",
+        cover: "https://covers.openlibrary.org/b/id/12820198-L.jpg",
+        readUrl: "https://www.gutenberg.org/ebooks/5200",
+        category: "Distopias"
+      },
+      {
+        id: 10, title: "Crime e Castigo", author: "Fiódor Dostoiévski",
+        year: 1866, pages: 608, rating: 4.9,
+        description: "Raskólnikov, um ex-estudante pobre, comete um assassinato para testar sua teoria de superioridade moral, mas é consumido pela culpa e paranoia.",
+        cover: "https://covers.openlibrary.org/b/id/13116014-L.jpg",
+        readUrl: "https://www.gutenberg.org/ebooks/2554",
+        category: "Romance"
+      },
+      {
+        id: 11, title: "A Ilha do Tesouro", author: "Robert Louis Stevenson",
+        year: 1883, pages: 304, rating: 4.5,
+        description: "A clássica aventura de piratas com mapas do tesouro, motins e o inesquecível Long John Silver.",
+        cover: "https://covers.openlibrary.org/b/id/13859660-L.jpg",
+        readUrl: "https://www.gutenberg.org/ebooks/120",
+        category: "Infantojuvenil"
+      },
+      {
+        id: 12, title: "Memórias Póstumas de Brás Cubas", author: "Machado de Assis",
+        year: 1881, pages: 256, rating: 4.9,
+        description: "Um difunto autor narra sua vida com ironia afiada, dedicando o livro aos vermes que roeram o frio cadáver de sua carne.",
+        cover: "https://covers.openlibrary.org/b/id/123152-L.jpg",
+        readUrl: "https://www.gutenberg.org/ebooks/54829",
+        category: "Clássicos Brasileiros"
+      },
+      {
+        id: 13, title: "O Retrato de Dorian Gray", author: "Oscar Wilde",
+        year: 1890, pages: 254, rating: 4.7,
+        description: "Dorian Gray vende a alma para que um retrato seu envelheça em seu lugar, permitindo-lhe viver uma vida de libertinagem sem perder a juventude e a beleza.",
+        cover: "https://covers.openlibrary.org/b/id/14314858-L.jpg",
+        readUrl: "https://www.gutenberg.org/ebooks/174",
+        category: "Romance"
+      },
+      {
+        id: 14, title: "As Aventuras de Sherlock Holmes", author: "Arthur Conan Doyle",
+        year: 1892, pages: 307, rating: 4.8,
+        description: "Coletânea de doze contos do detetive mais famoso do mundo, usando sua brilhante dedução para resolver os mistérios mais obscuros da era vitoriana.",
+        cover: "https://covers.openlibrary.org/b/id/6717853-L.jpg",
+        readUrl: "https://www.gutenberg.org/ebooks/1661",
+        category: "Mistério"
+      },
+      {
+        id: 15, title: "A Volta ao Mundo em 80 Dias", author: "Júlio Verne",
+        year: 1873, pages: 256, rating: 4.6,
+        description: "O excêntrico Phileas Fogg aposta toda a sua fortuna que consegue dar a volta ao globo em apenas 80 dias.",
+        cover: "https://covers.openlibrary.org/b/id/11531296-L.jpg",
+        readUrl: "https://www.gutenberg.org/ebooks/103",
+        category: "Aventura"
+      }
+    ];
+
+    let myShelf = JSON.parse(localStorage.getItem('myShelf')) || [];
+
+    // ==================== PARTICLES ====================
+    function createParticles() {
+      const container = document.getElementById('particles');
+      const emojis = ['📖','📚','✨','🔖','📝','🪶','📜','🌙'];
+      for (let i = 0; i < 20; i++) {
+        const p = document.createElement('span');
+        p.className = 'particle';
+        p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        p.style.left = Math.random() * 100 + '%';
+        p.style.top = Math.random() * 100 + '%';
+        p.style.animationDelay = Math.random() * 10 + 's';
+        p.style.animationDuration = (15 + Math.random() * 15) + 's';
+        container.appendChild(p);
+      }
+    }
+
+    // ==================== RENDER CAROUSEL ====================
+    function renderCarousel(containerId, filteredBooks) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+
+      filteredBooks.forEach(book => {
+        const isInShelf = myShelf.some(b => b.id === book.id);
+        const div = document.createElement('div');
+        div.className = 'book-card';
+        div.innerHTML = `
+          <div class="book-cover">
+            <img src="${book.cover}" alt="${book.title}" loading="lazy">
+            <button class="fav-btn ${isInShelf ? 'active' : ''}" onclick="event.stopPropagation(); event.preventDefault(); toggleShelf(${book.id});">
+              ${isInShelf ? '♥' : '♡'}
+            </button>
+            <div class="book-overlay">
+              <div class="book-rating">⭐ ${book.rating}</div>
+            </div>
+          </div>
+          <div class="book-info">
+            <h3>${book.title}</h3>
+            <p>${book.author}</p>
+          </div>
+        `;
+        div.onclick = () => showBookModal(book);
+        container.appendChild(div);
+      });
+    }
+
+    // ==================== RENDER ALL ====================
+    function renderAll() {
+      renderCarousel('destaqueCarousel', books);
+      renderCarousel('tendenciasCarousel', [...books].sort((a, b) => b.rating - a.rating).slice(0, 10));
+
+      // Minha Estante — só aparece se tiver livros salvos
+      const estanteSection = document.getElementById('minhaEstanteSection');
+      if (myShelf.length > 0) {
+        estanteSection.style.display = '';
+        renderCarousel('minhaEstanteCarousel', myShelf);
+      } else {
+        estanteSection.style.display = 'none';
+      }
+
+      const categoryData = [
+        { name: "Clássicos Brasileiros", icon: "🇧🇷" },
+        { name: "Distopias", icon: "🏚️" },
+        { name: "Romance", icon: "💛" },
+        { name: "Infantojuvenil", icon: "🌟" },
+        { name: "Terror", icon: "🕯️" },
+        { name: "Mistério", icon: "🕵️" },
+        { name: "Aventura", icon: "🗺️" }
+      ];
+
+      document.getElementById('categoriasGrid').innerHTML = categoryData.map(cat => {
+        const count = books.filter(b => b.category === cat.name).length;
+        return `
+          <div class="category-card" onclick="filterByCategory('${cat.name}')">
+            <span class="category-icon">${cat.icon}</span>
+            <h3>${cat.name}</h3>
+            <p class="count">${count} ${count === 1 ? 'livro' : 'livros'}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== MODAL ====================
+    let currentBook = null;
+
+    function showBookModal(book) {
+      currentBook = book;
+      const modal = document.getElementById('bookModal');
+      modal.classList.add('active');
+      document.getElementById('modalImage').innerHTML = `<img src="${book.cover}" alt="${book.title}">`;
+      document.getElementById('modalTitle').textContent = book.title;
+      document.getElementById('modalAuthor').textContent = book.author;
+      document.getElementById('modalYear').textContent = book.year;
+      document.getElementById('modalPages').textContent = book.pages;
+      document.getElementById('modalDescription').textContent = book.description;
+      document.getElementById('modalReadBtn').href = book.readUrl;
+      document.getElementById('modalRating').innerHTML = `<span>Nota:</span><strong>⭐ ${book.rating}</strong>`;
+      updateModalShelfButton();
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.getElementById('bookModal').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function updateModalShelfButton() {
+      const isSaved = myShelf.some(b => b.id === currentBook.id);
+      document.getElementById('modalShelfBtn').innerHTML = isSaved
+        ? '♥ Remover da Estante'
+        : '♡ Salvar na Estante';
+    }
+
+    function toggleShelfFromModal() {
+      toggleShelf(currentBook.id);
+      updateModalShelfButton();
+    }
+
+    // ==================== SHELF ====================
+    function toggleShelf(id) {
+      const book = books.find(b => b.id === id);
+      const index = myShelf.findIndex(b => b.id === id);
+      if (index === -1) { 
+        myShelf.push(book); 
+        showToast(`📚 "${book.title}" salvo na estante!`);
+      } else { 
+        myShelf.splice(index, 1); 
+        showToast(`🗑️ "${book.title}" removido da estante.`);
+      }
+      localStorage.setItem('myShelf', JSON.stringify(myShelf));
+      renderAll();
+    }
+
+    function showMyShelf() {
+      if (myShelf.length === 0) {
+        alert("Sua estante está vazia. Adicione livros clicando no ♡!");
+        return;
+      }
+      const section = document.getElementById('minhaEstanteSection');
+      section.style.display = '';
+      renderCarousel('minhaEstanteCarousel', myShelf);
+      window.scrollTo({ top: section.offsetTop - 100, behavior: 'smooth' });
+    }
+
+    // ==================== SEARCH & FILTER ====================
+    let isSearching = false;
+
+    function filterBooks() {
+      const input = document.getElementById('searchInput');
+      const term = input.value.toLowerCase().trim();
+      const clearBtn = document.getElementById('searchClear');
+      const resultsSection = document.getElementById('searchResultsSection');
+      const resultsGrid = document.getElementById('searchResultsGrid');
+      const resultsTitle = document.getElementById('searchResultsTitle');
+      const emptyMsg = document.getElementById('searchEmpty');
+
+      // Mostrar/esconder botão limpar
+      clearBtn.style.display = term ? 'flex' : 'none';
+
+      if (!term) {
+        // Voltar ao estado normal
+        isSearching = false;
+        resultsSection.style.display = 'none';
+        document.querySelectorAll('#destaque, .section-alt, #categorias, .section:not(.search-results-section):not(#destaque)').forEach(el => {
+          if (el.closest('.search-results-section')) return;
+          el.style.display = '';
+        });
+        showMainSections(true);
+        renderAll();
+        return;
+      }
+
+      isSearching = true;
+
+      // Buscar em título, autor, categoria e descrição
+      const filtered = books.filter(b =>
+        b.title.toLowerCase().includes(term) ||
+        b.author.toLowerCase().includes(term) ||
+        b.category.toLowerCase().includes(term) ||
+        b.description.toLowerCase().includes(term)
+      );
+
+      // Esconder seções normais e mostrar resultados
+      showMainSections(false);
+      resultsSection.style.display = '';
+
+      if (filtered.length > 0) {
+        emptyMsg.style.display = 'none';
+        resultsTitle.textContent = `${filtered.length} ${filtered.length === 1 ? 'resultado encontrado' : 'resultados encontrados'} para "${input.value.trim()}"`;
+        resultsGrid.innerHTML = '';
+        filtered.forEach(book => {
+          const isInShelf = myShelf.some(b => b.id === book.id);
+          const div = document.createElement('div');
+          div.className = 'search-result-card';
+          div.innerHTML = `
+            <div class="book-cover">
+              <img src="${book.cover}" alt="${book.title}" loading="lazy">
+              <button class="fav-btn ${isInShelf ? 'active' : ''}" style="opacity:1" onclick="event.stopPropagation(); event.preventDefault(); toggleShelf(${book.id});">
+                ${isInShelf ? '♥' : '♡'}
+              </button>
+            </div>
+            <div class="book-info">
+              <h3>${highlightTerm(book.title, input.value.trim())}</h3>
+              <p>${highlightTerm(book.author, input.value.trim())}</p>
+              <span class="search-result-category">${book.category}</span>
+              <span class="search-result-rating">⭐ ${book.rating}</span>
+            </div>
+          `;
+          div.onclick = () => showBookModal(book);
+          resultsGrid.appendChild(div);
+        });
+      } else {
+        resultsGrid.innerHTML = '';
+        resultsTitle.textContent = `Nenhum resultado para "${input.value.trim()}"`;
+        emptyMsg.style.display = 'flex';
+      }
+
+      // Scroll suave até os resultados
+      resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function highlightTerm(text, term) {
+      if (!term) return text;
+      const regex = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+      return text.replace(regex, '<mark>$1</mark>');
+    }
+
+    function showMainSections(show) {
+      const display = show ? '' : 'none';
+      document.getElementById('destaque').style.display = display;
+      // Pegar todas as seções principais (exceto search results e hero)
+      const allSections = document.querySelectorAll('body > .section:not(.search-results-section), body > .section-alt');
+      allSections.forEach(el => el.style.display = display);
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      input.focus();
+      filterBooks();
+    }
+
+    function filterByCategory(cat) {
+      const input = document.getElementById('searchInput');
+      input.value = cat;
+      filterBooks();
+    }
+
+    // ==================== CAROUSEL NAV ====================
+    function prevSlide(id) { document.getElementById(id).scrollBy({ left: -300, behavior: 'smooth' }); }
+    function nextSlide(id) { document.getElementById(id).scrollBy({ left: 300, behavior: 'smooth' }); }
+
+    // ==================== INIT ====================
+    // ==================== TOAST NOTIFICATION ====================
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // ==================== TEMA CLARO/ESCURO ====================
+    function toggleTheme() {
+      const body = document.body;
+      const icon = document.getElementById('themeIcon');
+      
+      // Animação de rotação
+      icon.classList.add('spin');
+      setTimeout(() => icon.classList.remove('spin'), 500);
+      
+      body.classList.toggle('light-mode');
+      const isLight = body.classList.contains('light-mode');
+      icon.textContent = isLight ? '☀️' : '🌙';
+      localStorage.setItem('biblioTheme', isLight ? 'light' : 'dark');
+    }
+
+    function loadSavedTheme() {
+      const saved = localStorage.getItem('biblioTheme');
+      if (saved === 'light') {
+        document.body.classList.add('light-mode');
+        document.getElementById('themeIcon').textContent = '☀️';
+      }
+    }
+
+    // ==================== MOBILE MENU ====================
+    function toggleMobileMenu() {
+      document.getElementById('mainNav').classList.toggle('active');
+    }
+    
+    function closeMobileMenu() {
+      document.getElementById('mainNav').classList.remove('active');
+    }
+
+    // ==================== TOOLTIP GUTENBERG ====================
+    function toggleSourceTooltip(event) {
+      event.stopPropagation();
+      const tooltip = document.getElementById('sourceTooltip');
+      const btn = document.getElementById('sourceBtn');
+      const rect = btn.getBoundingClientRect();
+      
+      if (tooltip.classList.contains('visible')) {
+        closeSourceTooltip();
+        return;
+      }
+      
+      // Posicionar abaixo do botão
+      tooltip.style.top = (rect.bottom + 12) + 'px';
+      tooltip.style.right = (window.innerWidth - rect.right) + 'px';
+      tooltip.classList.add('visible');
+    }
+
+    function closeSourceTooltip() {
+      document.getElementById('sourceTooltip').classList.remove('visible');
+    }
+
+    // Fechar tooltip ao clicar fora
+    document.addEventListener('click', (e) => {
+      const tooltip = document.getElementById('sourceTooltip');
+      const btn = document.getElementById('sourceBtn');
+      if (tooltip && !tooltip.contains(e.target) && !btn.contains(e.target)) {
+        closeSourceTooltip();
+      }
+    });
+
+    // ==================== INIT ====================
+    window.onload = () => {
+      loadSavedTheme();
+      createParticles();
+      renderAll();
+      document.getElementById('bookModal').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+      });
+      // Header scroll effect
+      window.addEventListener('scroll', () => {
+        const isLight = document.body.classList.contains('light-mode');
+        document.getElementById('header').style.background =
+          window.scrollY > 50
+            ? (isLight ? 'rgba(245,240,232,0.97)' : 'rgba(15,15,20,0.95)')
+            : (isLight ? 'rgba(245,240,232,0.9)' : 'rgba(15,15,20,0.85)');
+      });
+    };
+  </script>
+</body>
+</html>
